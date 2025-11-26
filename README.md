@@ -1,159 +1,111 @@
-# AI Code Review Bot (aicr)
+# AI Voice Assistant
 
-AI-powered code review for Git repositories. Analyzes Git diffs or pull requests to surface bugs, security vulnerabilities, performance issues, code smells, and style violations. Combines static analyzers (pylint, bandit, radon) with optional LLM feedback for professional-grade review output.
+A Python-based voice assistant that can understand voice commands, process natural language, and perform various tasks through voice interaction.
 
 ## Features
-- Review unified Git diff files or compare two refs (base..head)
-- Review GitHub Pull Requests via API
-- Findings across: Bugs, Security, Performance, Code Smells, Style
-- Structured outputs: Rich terminal table, Markdown summary, JSON
-- Optional LLM analysis (OpenAI) for deeper insights
-- Severity threshold to fail CI builds
-- GitHub Actions job summary integration
 
-## Requirements
-- Python 3.9+
-- Dependencies listed in `requirements.txt` or `pyproject.toml`
+- Voice recognition for hands-free operation
+- Text-to-speech for audible responses
+- Integration with OpenAI for natural language processing
+- Command handling system
+- Cross-platform compatibility (with Windows-specific optimizations)
+- Graceful shutdown and resource cleanup
+
+## Prerequisites
+
+- Python 3.8 or higher
+- Windows OS (for full functionality)
+- Microphone and speakers/headphones
+- OpenAI API key
 
 ## Installation
-Option A (local dev):
-```
-pip install -r requirements.txt
-```
-Option B (package install):
-```
-pip install .
-```
-Run as a module:
-```
-python -m aicr
-```
-Installed script (after `pip install .`):
-```
-aicr
-```
 
-## Environment Variables
-- `OPENAI_API_KEY` (optional): Enables LLM analysis. If not set, LLM is skipped.
-- `AICR_MODEL` (optional): OpenAI model name (default: `gpt-4o-mini`).
-- `GITHUB_STEP_SUMMARY` (auto by GitHub Actions): When present, the Markdown summary is written to the job summary.
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   cd AI-VOICE-ASSISTANT
+   ```
 
-## CLI Overview
-Top-level command: `aicr review`
+2. Create a virtual environment (recommended):
+   ```bash
+   python -m venv venv
+   .\venv\Scripts\activate  # On Windows
+   ```
 
-Subcommands:
-- `diff-file` — Review a unified diff file.
-- `git` — Review changes between two refs in a local repo.
-- `pr` — Review a GitHub Pull Request via API.
+3. Install the required packages:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Common Options:
-- `--output <path>`: Write JSON report to file
-- `--markdown <path>`: Write Markdown summary to file
-- `--github-summary`: Also write Markdown summary to GitHub Actions job summary
-- `--fail-on-severity [low|medium|high]`: Exit non-zero if any finding meets/exceeds threshold
+4. Create a `.env` file in the project root and add your OpenAI API key:
+   ```
+   OPENAI_API_KEY=your_api_key_here
+   ```
 
-## Quick Start Examples
-Review a diff file:
-```
-git diff origin/main...HEAD > changes.diff
+## Usage
 
-# With LLM (if OPENAI_API_KEY is set) and CI-friendly options
- aicr review diff-file changes.diff \
-   --markdown review.md \
-   --github-summary \
-   --fail-on-severity high
-```
+1. Run the main script:
+   ```bash
+   python main.py
+   ```
 
-Review local repo changes between base and head:
-```
-aicr review git --base origin/main --head HEAD \
-  --markdown review.md \
-  --github-summary \
-  --fail-on-severity medium
-```
+2. The assistant will greet you and wait for your command.
 
-Review a GitHub Pull Request via API:
-```
-aicr review pr --repo owner/repo --pr 123 --token $GITHUB_TOKEN \
-  --github-summary \
-  --markdown review.md \
-  --fail-on-severity medium
-```
+3. Speak your command when prompted or type it in the console.
 
-## Output Formats
-- Terminal: Rich table showing Severity, Category, Title, Location, Suggestion
-- Markdown: Detailed section per finding with description and suggestion
-- JSON: Structured report for programmatic use
+4. To exit, say or type any of these phrases: "exit", "goodbye", "bye", "quit", or "shut down".
 
-## GitHub Actions Integration
-Example workflow (PR events):
-```yaml
-name: AI Code Review
-on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-jobs:
-  review:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install
-        run: |
-          pip install .
-      - name: Run AI Code Review (git refs)
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}  # optional
-        run: |
-          aicr review git \
-            --base ${{ github.event.pull_request.base.sha }} \
-            --head ${{ github.event.pull_request.head.sha }} \
-            --github-summary \
-            --markdown review.md \
-            --fail-on-severity medium
-      # Alternative: use PR API (requires token)
-      # - name: Run AI Code Review (PR API)
-      #   env:
-      #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      #     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}  # optional
-      #   run: |
-      #     aicr review pr \
-      #       --repo ${{ github.repository }} \
-      #       --pr ${{ github.event.pull_request.number }} \
-      #       --github-summary \
-      #       --markdown review.md
-```
+## Available Commands
 
-## How It Works
-- Diff parsing: Unified diff files are parsed to determine changed files and line ranges.
-- Static analyzers:
-  - `pylint`: style and basic errors
-  - `bandit`: security issues
-  - `radon`: cyclomatic complexity and code smell signals
-- LLM review: Summarized diff is sent to an OpenAI model to propose structured findings.
-- Reporting: Findings merged into a single report with counts by category and severity.
+The assistant supports various voice commands including:
 
-## Configuration Tips
-- LLM is optional: omit `OPENAI_API_KEY` to run only static analysis.
-- Use `--fail-on-severity` to control CI behavior (e.g., fail on `medium` or `high`).
-- Use `--markdown` and `--github-summary` to get readable reports in PR checks.
+- General conversation and questions
+- Web searches
+- System operations
+- And more... (customize based on your implementation)
 
-## Extending
-- Add more analyzers in `aicr/core/analyzers.py`.
-- Enhance formatting in `aicr/core/formatter.py`.
-- Adjust LLM prompt/model in `aicr/core/llm.py`.
+## Configuration
+
+Edit the `config.py` file to customize the assistant's behavior, including:
+- Speech recognition settings
+- Voice preferences
+- Command configurations
+
+## Development
+
+### Project Structure
+
+- `main.py` - Main application entry point
+- `config.py` - Configuration settings
+- `commands.py` - Command handling logic
+- `llm_client.py` - Language model integration
+- `speech.py` - Speech recognition and synthesis
+- `requirements.txt` - Project dependencies
+
+### Adding New Commands
+
+1. Add your command handler in `commands.py`
+2. Register the command in the `CommandHandler` class
+3. The assistant will automatically recognize the new command
 
 ## Troubleshooting
-- Missing OpenAI key: LLM analysis is skipped automatically.
-- Tools not found (pylint/bandit/radon): Ensure they are installed (pip install . or requirements.txt).
-- Git errors: Ensure the repository exists and refs are valid for `aicr review git`.
-- PR API errors: Pass a valid `--token` or set `GITHUB_TOKEN`.
+
+- **No module named 'win32com.gen_py'**
+  ```bash
+  python -m pip install pywin32
+  ```
+
+- **Speech recognition not working**
+  - Ensure your microphone is properly connected
+  - Check your system's audio settings
+  - Try running the application as administrator
 
 ## License
-Copyright © 2025. All rights reserved.
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## Acknowledgments
+
+- Built with Python and OpenAI
+- Uses SpeechRecognition for voice input
+- Text-to-speech powered by pyttsx3
